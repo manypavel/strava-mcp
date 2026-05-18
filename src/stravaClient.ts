@@ -1418,3 +1418,64 @@ export async function getSegmentLeaderboard(
         });
     }
 }
+
+export interface UpdateActivityParams {
+    name?: string;
+    description?: string;
+    sport_type?: string;
+    gear_id?: string;
+    commute?: boolean;
+}
+
+export async function updateActivity(accessToken: string, activityId: number, params: UpdateActivityParams): Promise<Record<string, unknown>> {
+    if (!accessToken) throw new Error("Strava access token is required.");
+    if (!activityId) throw new Error("Activity ID is required.");
+
+    try {
+        const response = await stravaApi.put<unknown>(
+            `activities/${activityId}`,
+            params,
+            { headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' } }
+        );
+        return response.data as Record<string, unknown>;
+    } catch (error) {
+        return await handleApiError<Record<string, unknown>>(error, `updateActivity for ID ${activityId}`, async () => {
+            const newToken = process.env.STRAVA_ACCESS_TOKEN!;
+            return updateActivity(newToken, activityId, params);
+        });
+    }
+}
+
+export async function getGear(accessToken: string, gearId: string): Promise<Record<string, unknown>> {
+    if (!accessToken) throw new Error("Strava access token is required.");
+    if (!gearId) throw new Error("Gear ID is required.");
+
+    try {
+        const response = await stravaApi.get<unknown>(`gear/${gearId}`, {
+            headers: { Authorization: `Bearer ${accessToken}` }
+        });
+        return response.data as Record<string, unknown>;
+    } catch (error) {
+        return await handleApiError<Record<string, unknown>>(error, `getGear for ID ${gearId}`, async () => {
+            const newToken = process.env.STRAVA_ACCESS_TOKEN!;
+            return getGear(newToken, gearId);
+        });
+    }
+}
+
+export async function getActivityZones(accessToken: string, activityId: number): Promise<Record<string, unknown>[]> {
+    if (!accessToken) throw new Error("Strava access token is required.");
+    if (!activityId) throw new Error("Activity ID is required.");
+
+    try {
+        const response = await stravaApi.get<unknown>(`activities/${activityId}/zones`, {
+            headers: { Authorization: `Bearer ${accessToken}` }
+        });
+        return response.data as Record<string, unknown>[];
+    } catch (error) {
+        return await handleApiError<Record<string, unknown>[]>(error, `getActivityZones for ID ${activityId}`, async () => {
+            const newToken = process.env.STRAVA_ACCESS_TOKEN!;
+            return getActivityZones(newToken, activityId);
+        });
+    }
+}

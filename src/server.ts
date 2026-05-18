@@ -31,6 +31,9 @@ import { getActivityPhotosTool } from './tools/getActivityPhotos.js';
 import { getServerVersionTool } from "./tools/getServerVersion.js";
 import { connectStravaTool, disconnectStravaTool, checkStravaConnectionTool } from './tools/connectStrava.js';
 import { getSegmentLeaderboardTool } from './tools/getSegmentLeaderboard.js';
+import { updateActivity } from './tools/updateActivity.js';
+import { getGear } from './tools/getGear.js';
+import { getActivityZones } from './tools/getActivityZones.js';
 import { loadConfig } from './config.js';
 
 // Import the actual client function
@@ -229,6 +232,10 @@ server.tool(
     getSegmentLeaderboardTool.inputSchema?.shape ?? {},
     getSegmentLeaderboardTool.execute
 );
+
+server.tool(updateActivity.name, updateActivity.description, updateActivity.inputSchema.shape, updateActivity.execute);
+server.tool(getGear.name, getGear.description, getGear.inputSchema.shape, getGear.execute);
+server.tool(getActivityZones.name, getActivityZones.description, getActivityZones.inputSchema.shape, getActivityZones.execute);
 
 // --- Helper Functions ---
 // Moving formatDuration to utils or keeping it here if broadly used.
